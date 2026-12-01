@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.3.0
+
+Weather Prediction Center added.
+
+- **New WPC tab:**
+  - **Flood risk:** the Excessive Rainfall Outlook for Days 1–5 (Marginal / Slight / Moderate / High), your location's
+    flood risk, active Mesoscale Precipitation Discussions (WPC's flash-flood discussions) and the excessive rainfall discussion.
+  - **Rain totals:** Day 1, 2 and 3 and 5- and 7-day forecast rainfall.
+  - **Winter:** heavy snow and freezing rain probabilities and the heavy snow & icing discussion.
+  - **Days 3–7:** WPC's hazards outlook and the extended forecast discussion.
+  - **Forecast maps:** national forecast charts for 3 days, the current surface analysis and the short range discussion.
+  - **Heat:** forecast heat index.
+- **Home** shows today's flood risk at your location next to the severe risk, lists active flood MPDs, and puts a banner
+  at the top when one covers you.
+- **Watches tab:** a third choice, Flood MPDs.
+
 ## 1.2.0
 
 National Hurricane Center added.

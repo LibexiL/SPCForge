@@ -44,6 +44,7 @@ class HomeScreen(a: MainActivity) : Screen(a) {
         val d1 = slot()
         body.addView(W.section(a, "Active now"))
         val active = slot()
+        val mpdSlot = slot()
         body.addView(W.section(a, "Tropics"))
         val tropics = slot()
         body.addView(W.section(a, "Today's storm reports"))
@@ -55,6 +56,7 @@ class HomeScreen(a: MainActivity) : Screen(a) {
         day1(d1, force)
         activeNow(active, alerts, force)
         tropicsNow(tropics, alerts, force)
+        floodNow(mpdSlot, alerts, force)
         reportCounts(reports, force)
         comingDays(ahead, force)
     }
@@ -93,8 +95,21 @@ class HomeScreen(a: MainActivity) : Screen(a) {
                 row.addView(W.text(a, "  " + Spc.catLabel(rk.category).substringBefore(" ("), 14f, C.text))
                 c.addView(row)
             }
+            val flood = FadeColumn(a)
+            c.addView(flood)
             if (today.issueMs > 0) c.addView(W.note(a, "Outlook issued ${Time.friendly(today.issueMs)}").apply { setPadding(0, a.dpi(8f), 0, 0) })
             into.addView(c)
+            async({ WpcData.eroAt(1, lat, lon, force) }) { er ->
+                if (er.isFailure) return@async
+                val cat = er.getOrNull()
+                val row = W.row(a).apply { setPadding(0, a.dpi(10f), 0, 0) }
+                row.addView(W.text(a, "Flood", 14f, C.dim).apply { minWidth = a.dpi(52f) })
+                row.addView(W.pill(a, cat ?: "NONE", cat?.let { com.libexil.spcforge.core.Wpc.ERO_COLOR[it] } ?: Spc.NONE_COLOR))
+                row.addView(W.text(a, "  " + com.libexil.spcforge.core.Wpc.eroLabel(cat).substringBefore(" ("), 14f, C.text))
+                row.isClickable = true
+                row.setOnClickListener { a.goTab(4, WpcScreen(a)) }
+                flood.addView(row)
+            }
         }
     }
 
@@ -149,6 +164,20 @@ class HomeScreen(a: MainActivity) : Screen(a) {
         }
     }
 
+    // ---- WPC flood discussions
+    private fun floodNow(into: LinearLayout, alerts: LinearLayout, force: Boolean) {
+        async({ WpcData.mpds(force) }) { r ->
+            val ms = r.getOrNull() ?: return@async
+            for (m in ms.take(6)) into.addView(WpcData.mpdRow(a, m), W.lp(top = a.dpi(6f)))
+            if (ms.isEmpty() || !a.prefs.hasLocation) return@async
+            async({ WpcData.mpdsHere(a.prefs.lat, a.prefs.lon, force) }) { h ->
+                val nums = h.getOrNull() ?: return@async
+                for (m in ms.filter { it.number in nums }) alerts.addView(W.listRow(a, "Flood MPD #${m.number} covers you", m.concerning.ifBlank { null },
+                    bar = m.color, icon = Icon.DROP) { a.push(MpdScreen(a, m)) }, W.lp(bottom = a.dpi(8f)))
+            }
+        }
+    }
+
     // ---- tropics (NHC)
     private fun tropicsNow(into: LinearLayout, alerts: LinearLayout, force: Boolean) {
         loading(into)
@@ -156,11 +185,11 @@ class HomeScreen(a: MainActivity) : Screen(a) {
             into.removeAllViews()
             val storms = r.getOrNull()
             if (storms == null) {
-                into.addView(W.listRow(a, "National Hurricane Center", "Couldn't load active storms – tap for outlooks", icon = Icon.HURRICANE) { a.goTab(4, TropicsScreen(a)) })
+                into.addView(W.listRow(a, "National Hurricane Center", "Couldn't load active storms – tap for outlooks", icon = Icon.HURRICANE) { a.goTab(5, TropicsScreen(a)) })
                 return@async
             }
             if (storms.isEmpty()) {
-                into.addView(W.listRow(a, "No active tropical cyclones", "Tap for NHC's tropical weather outlooks", icon = Icon.HURRICANE) { a.goTab(4, TropicsScreen(a)) })
+                into.addView(W.listRow(a, "No active tropical cyclones", "Tap for NHC's tropical weather outlooks", icon = Icon.HURRICANE) { a.goTab(5, TropicsScreen(a)) })
                 return@async
             }
             for (s in storms) into.addView(TropicsData.stormRow(a, s), W.lp(bottom = a.dpi(6f)))

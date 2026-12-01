@@ -7,6 +7,7 @@ import com.libexil.spcforge.core.Releases
 import com.libexil.spcforge.core.Spc
 import com.libexil.spcforge.core.TextFmt
 import com.libexil.spcforge.core.Time
+import com.libexil.spcforge.core.Wpc
 import kotlin.system.exitProcess
 
 private var failures = 0
@@ -124,6 +125,32 @@ private val TCP = """
    MINIMUM CENTRAL PRESSURE...945 MB...27.91 INCHES
 """.trimIndent()
 
+private val MPD_HTML = """
+<html><body><h2>Current Mesoscale Precipitation Discussions (MPDs)</h2>
+<a href="metwatch_mpd_multi.php?md=741&amp;yr=2026"><img src="images/mcd0741_thumb.gif">MD0741 Thumbnail Image</a>
+<table><tr><td>MPD #0741</td></tr><tr><td>Issued: 30/2302 UTC</td></tr><tr><td>Until: 01/0502 UTC</td></tr>
+<tr><td>Concerning: Heavy rainfall...Flash flooding likely</td></tr></table>
+<table><tr><td>MPD #0740</td></tr><tr><td>Issued: 30/1700 UTC</td></tr><tr><td>Until: 30/2200 UTC</td></tr>
+<tr><td>Concerning: Heavy rainfall...Flash flooding possible</td></tr></table>
+</body></html>
+""".trimIndent()
+
+private val ERO_GEO = """
+{"type":"FeatureCollection","features":[
+{"type":"Feature","properties":{"PRODUCT":"Day 1 Excessive Rainfall","OUTLOOK":"Marginal (At Least 5%)"},
+ "geometry":{"type":"Polygon","coordinates":[[[-100,30],[-80,30],[-80,40],[-100,40],[-100,30]]]}},
+{"type":"Feature","properties":{"PRODUCT":"Day 1 Excessive Rainfall","OUTLOOK":"Slight (At Least 15%)"},
+ "geometry":{"type":"Polygon","coordinates":[[[-90,33],[-85,33],[-85,36],[-90,36],[-90,33]]]}}
+]}
+""".trimIndent()
+
+private val IEM_ERO = """
+{"outlooks":[
+ {"day":1,"threshold":"SLGT","category":"CATEGORICAL","utc_issue":"2026-11-30T15:00Z","utc_expire":"2026-12-01T12:00Z"},
+ {"day":1,"threshold":"MDT","category":"CATEGORICAL","utc_issue":"2026-06-02T15:00Z","utc_expire":"2026-06-03T12:00Z"}
+]}
+""".trimIndent()
+
 fun main() {
     // ---- outlook page scraping
     check("issuance time", Spc.issuanceTime(OUTLOOK_HTML, 1) == "2000") { Spc.issuanceTime(OUTLOOK_HTML, 1).toString() }
@@ -211,6 +238,28 @@ fun main() {
     check("distance", Nhc.fromYou(sara, 25.76, -80.19) == "540 mi S of you") { Nhc.fromYou(sara, 25.76, -80.19).toString() }
     check("compass", Nhc.compass(359.0) == "N" && Nhc.compass(135.0) == "SE" && Nhc.compass(250.0) == "WSW")
     check("outlook image", Nhc.outlookImage(Nhc.BASINS[1], 7).urls[0] == "https://www.nhc.noaa.gov/xgtwo/two_pac_7d0.png")
+
+
+    // ---- WPC
+    val nowW = Time.parseIso("2026-12-01T00:30:00Z")
+    check("mpd day/time across month end", Wpc.dayTime(1, "0502", nowW) == Time.parseIso("2026-12-01T05:02:00Z") &&
+        Wpc.dayTime(30, "2302", nowW) == Time.parseIso("2026-11-30T23:02:00Z"))
+    val mpds = Wpc.parseMpdList(MPD_HTML, nowW)
+    check("mpd list drops expired", mpds.size == 1 && mpds[0].number == 741 && mpds[0].likely) { mpds.map { it.number }.toString() }
+    check("mpd concerning + link", mpds[0].concerning == "Heavy rainfall...Flash flooding likely" &&
+        mpds[0].link == "https://www.wpc.ncep.noaa.gov/metwatch/metwatch_mpd_multi.php?md=741&yr=2026") { "${mpds[0].concerning} ${mpds[0].link}" }
+    check("no mpds", Wpc.parseMpdList("<p>No MPDs are currently in effect.</p><p>MPD #0012 Issued: 30/1700 UTC Until: 30/2200 UTC Concerning: x</p>", nowW).isEmpty())
+    val ero = Wpc.parseEroGeo(ERO_GEO)
+    check("ero geo parse", ero.map { it.cat } == listOf("MRGL", "SLGT"))
+    check("ero at point", Wpc.highest(ero.filter { it.contains(34.5, -87.0) }.map { it.cat }) == "SLGT" &&
+        Wpc.highest(ero.filter { it.contains(38.0, -95.0) }.map { it.cat }) == "MRGL" && ero.none { it.contains(45.0, -70.0) })
+    check("ero iem point ignores stale", Wpc.parseIemPoint(IEM_ERO, Time.parseIso("2026-11-30T20:00:00Z")) == "SLGT")
+    check("ero cat names", Wpc.eroCat("Moderate (At Least 40%)") == "MDT" && Wpc.eroCat("HIGH") == "HIGH" && Wpc.eroCat("Elevated") == null)
+    check("ero label", Wpc.eroLabel("SLGT") == "Slight risk (2 of 4)")
+    val eroHtml = "<img src=\"94ewbg.gif\"><a href=\"/exper/eromap/geojson/Day1_Latest.geojson\">Day1</a><a href=\"/exper/eromap/geojson/Day3_Latest.geojson\">Day3</a>"
+    check("ero image from page", Wpc.eroImage(1, eroHtml).urls.first() == "https://www.wpc.ncep.noaa.gov/qpf/94ewbg.gif")
+    val links = Wpc.eroGeoLinks(eroHtml)
+    check("ero geojson links", links[1] == "https://www.wpc.ncep.noaa.gov/exper/eromap/geojson/Day1_Latest.geojson" && links[3] != null && links[2] == null) { links.toString() }
 
     println(if (failures == 0) "ALL OK" else "$failures FAILED")
     if (failures > 0) exitProcess(1)

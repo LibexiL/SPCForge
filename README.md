@@ -1,7 +1,8 @@
 # SPCForge
 
 An Android app for everything on the **NOAA Storm Prediction Center** website ([spc.noaa.gov](https://www.spc.noaa.gov))
-and the **National Hurricane Center** ([nhc.noaa.gov](https://www.nhc.noaa.gov)), laid out for a phone instead of a desktop browser.
+the **Weather Prediction Center** ([wpc.ncep.noaa.gov](https://www.wpc.ncep.noaa.gov)) and the **National Hurricane Center**
+([nhc.noaa.gov](https://www.nhc.noaa.gov)), laid out for a phone instead of a desktop browser.
 
 **Contents:** [Install](#install) · [What's in it](#whats-in-it) · [Where the data comes from](#where-the-data-comes-from) ·
 [Building from source](#building-from-source) · [Changelog](CHANGELOG.md)
@@ -28,10 +29,11 @@ looks straight away). Your settings are kept.
 
 | Tab | What you get |
 |---|---|
-| **Home** | Active hurricanes and tropical storms (with a banner if one is within 600 miles of you), today's risk at your location (Marginal → High, plus tornado / wind / hail %), Day 2 and Day 3 at your location, a banner when a watch or mesoscale discussion covers you, the Day 1 map with the highest risk today, every active watch and MD, today's storm-report counts, Days 2–3 maps |
+| **Home** | Active hurricanes and tropical storms (with a banner if one is within 600 miles of you), today's severe and flood risk at your location (Marginal → High, plus tornado / wind / hail %), Day 2 and Day 3 at your location, a banner when a watch or mesoscale discussion covers you, the Day 1 map with the highest risk today, every active watch and MD, today's storm-report counts, Days 2–3 maps |
 | **Outlooks** | Day 1 / 2 / 3: categorical, tornado, wind and hail maps (Day 3: categorical + probabilistic), the risk-area table with population and cities, the full forecast discussion. Days 4–8: all five maps and the discussion |
-| **Watches** | Every active tornado and severe-thunderstorm watch (expiry, states, counties, PDS), and every mesoscale discussion (concerning, chance of a watch). Tap one for its graphic, full text and probabilities |
+| **Watches** | Every active tornado and severe-thunderstorm watch (expiry, states, counties, PDS), every SPC mesoscale discussion (concerning, chance of a watch) and every WPC flood MPD. Tap one for its graphic, full text and probabilities |
 | **Reports** | Today's and yesterday's storm reports: SPC's map, totals, and a list you can filter by tornado / wind / hail / significant; tap a report to see the spot in your maps app |
+| **WPC** | Flood risk: the Excessive Rainfall Outlook for Days 1–5 with your location's risk, active Mesoscale Precipitation Discussions (flash-flood discussions) and the excessive rainfall discussion. Plus forecast rain totals (Days 1–3, 5- and 7-day), winter weather probabilities and the heavy snow discussion, the Days 3–7 hazards outlook, national forecast charts and surface analysis, and heat index forecasts |
 | **Tropics** | Every active tropical cyclone (Atlantic, eastern and central Pacific) with category, winds, pressure, movement and distance from you. Tap one for the forecast cone, key messages, wind-arrival and wind-probability maps, storm surge and rainfall graphics, and the public advisory, discussion, forecast advisory and wind probabilities. Below that, each basin's 7-day and 2-day tropical weather outlook, its text and the Tropical Weather Discussion |
 | **More** | Fire weather outlooks (Day 1, 2, 3–8), thunderstorm outlooks, SPC mesoanalysis (10 sectors × 30 fields: CAPE, shear, SRH, STP, SCP, upper-air…), settings |
 
@@ -43,10 +45,12 @@ and ↻ reloads everything.
 
 - **spc.noaa.gov** – all maps, graphics, discussion text, watch and MD pages, storm reports (CSV) and mesoanalysis images.
 - **api.weather.gov** (NWS) – the list of active watches with their counties and end times, and the watches covering your location.
+- **wpc.ncep.noaa.gov** (Weather Prediction Center) – Excessive Rainfall Outlook maps and GeoJSON, MPDs, rainfall,
+  winter, hazards, forecast chart and heat graphics, and WPC discussions.
 - **nhc.noaa.gov** (National Hurricane Center) – `CurrentStorms.json` for active storms, storm graphics, advisory and
   discussion text, tropical weather outlook maps and text.
 - **Iowa Environmental Mesonet** – SPC outlook polygons (to work out the risk at your location) and the active mesoscale
-  discussion list; also a backup source for SPC and NHC product text.
+  discussion list, the flood risk and flood MPDs at your location (backup); also a backup source for SPC, WPC and NHC product text.
 
 SPCForge is not an official NOAA / NWS app. For life-safety decisions, always follow your local NWS office and warnings.
 
@@ -57,7 +61,7 @@ and checked against fixed SHA-256 fingerprints – no Android Studio or SDK inst
 
 ```bash
 bash build.sh          # builds build/SPCForge-<version>.apk
-bash build.sh test     # runs the SPC and NHC parser tests on the JVM
+bash build.sh test     # runs the SPC, WPC and NHC parser tests on the JVM
 ```
 
 Every push is built by GitHub Actions. To ship a new version, bump `android:versionCode` and `android:versionName`
@@ -68,8 +72,8 @@ version with no release yet and publishes `v<version>` with the APK attached (th
 
 ```
 app/src/com/libexil/spcforge/
-  core/        SPC / NHC / NWS / IEM fetching and parsing (plain Kotlin, tested on the JVM)
-  screens/     Home, Outlooks, Watches & MDs, Reports, Tropics, More, Mesoanalysis, Settings
+  core/        SPC / WPC / NHC / NWS / IEM fetching and parsing (plain Kotlin, tested on the JVM)
+  screens/     Home, Outlooks, Watches & MDs, Reports, WPC, Tropics, More, Mesoanalysis, Settings
   ui/          widgets, icons, image loading and the zoomable viewer
   MainActivity.kt, Updater.kt, App.kt
 tests/         parser tests (bash build.sh test)

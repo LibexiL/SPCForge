@@ -71,10 +71,10 @@ class OutlookScreen(a: MainActivity, private var day: Int) : Screen(a) {
 // =====================================================================================  watches & MDs
 class ActiveScreen(a: MainActivity, private var which: Int) : Screen(a) {
     override val title = "Watches & Discussions"
-    override val webUrl: String get() = if (which == 0) Spc.WATCH_INDEX else Spc.MD_INDEX
+    override val webUrl: String get() = when (which) { 0 -> Spc.WATCH_INDEX; 1 -> Spc.MD_INDEX; else -> com.libexil.spcforge.core.Wpc.MPD_PAGE }
 
     override fun render(force: Boolean) {
-        body.addView(W.chips(a, listOf("Watches", "Mesoscale discussions"), which) { which = it; reload(false); a.updateBar() })
+        body.addView(W.chips(a, listOf("Watches", "SPC MDs", "Flood MPDs"), which) { which = it; reload(false); a.updateBar() })
         val list = slot(top = 10f)
         loading(list)
         if (which == 0) async({ Data.watches(a, force) }) { r ->
@@ -83,6 +83,11 @@ class ActiveScreen(a: MainActivity, private var which: Int) : Screen(a) {
             if (ws.isEmpty()) list.addView(W.card(a).apply { addView(W.note(a, "No severe thunderstorm or tornado watches are in effect.")) })
             for (w in ws) list.addView(HomeScreen.watchRow(a, w), W.lp(bottom = a.dpi(6f)))
             list.addView(W.note(a, "Yellow: tornado watch · pink: severe thunderstorm watch").apply { setPadding(a.dpi(4f), a.dpi(8f), 0, 0) })
+        } else if (which == 2) async({ WpcData.mpds(force) }) { r ->
+            list.removeAllViews()
+            val ms = r.getOrNull() ?: run { failed(list, "flood discussions", r.exceptionOrNull()); return@async }
+            if (ms.isEmpty()) list.addView(W.card(a).apply { addView(W.note(a, "No mesoscale precipitation discussions (WPC flood discussions) are in effect.")) })
+            for (m in ms) list.addView(WpcData.mpdRow(a, m), W.lp(bottom = a.dpi(6f)))
         } else async({ Data.mds(force) }) { r ->
             list.removeAllViews()
             val ms = r.getOrNull() ?: run { failed(list, "mesoscale discussions", r.exceptionOrNull()); return@async }
@@ -193,14 +198,15 @@ class MoreScreen(a: MainActivity) : Screen(a) {
         item("Fire weather outlooks", "Days 1, 2 and 3–8", Icon.FIRE) { a.push(PagesScreen(a, "Fire Weather", Spc.FIRE_PAGES)) }
         item("Thunderstorm outlooks", "General thunder for the next few hours", Icon.BOLT) { a.push(PagesScreen(a, "Thunderstorm Outlooks", Spc.TSTM_PAGES)) }
         item("Days 4–8 outlook", "Extended severe-weather outlook", Icon.MAP) { a.goTab(1, OutlookScreen(a, 4)) }
-        item("Tropics (National Hurricane Center)", "Active storms, cones, advisories, outlooks", Icon.HURRICANE) { a.goTab(4, TropicsScreen(a)) }
+        item("Weather Prediction Center", "Flood risk, rain totals, winter, days 3–7 hazards", Icon.DROP) { a.goTab(4, WpcScreen(a)) }
+        item("Tropics (National Hurricane Center)", "Active storms, cones, advisories, outlooks", Icon.HURRICANE) { a.goTab(5, TropicsScreen(a)) }
         body.addView(W.section(a, "Analysis"))
         item("Mesoanalysis", "CAPE, shear, SRH, STP and more, hourly", Icon.CHART) { a.push(MesoScreen(a)) }
         item("Storm reports", "Today and yesterday", Icon.LIST) { a.goTab(3, ReportsScreen(a)) }
         body.addView(W.section(a, "App"))
         item("Settings", "Location, text, updates", Icon.SETTINGS) { a.push(SettingsScreen(a)) }
         item("Open the SPC website", "spc.noaa.gov", Icon.OPEN) { a.openUrl(Spc.BASE) }
-        body.addView(W.note(a, "SPCForge ${(a.application as App).versionName()} · data from the NOAA Storm Prediction Center and National Hurricane Center, " +
+        body.addView(W.note(a, "SPCForge ${(a.application as App).versionName()} · data from the NOAA Storm Prediction Center, Weather Prediction Center and National Hurricane Center, " +
             "the National Weather Service and the Iowa Environmental Mesonet. Not an official NOAA app.").apply { setPadding(a.dpi(4f), a.dpi(16f), a.dpi(4f), 0) })
     }
 }
