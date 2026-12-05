@@ -73,7 +73,7 @@ object Bg {
 }
 
 // ------------------------------------------------------------------------- icons
-enum class Icon { HOME, MAP, WARNING, LIST, MORE, BACK, REFRESH, OPEN, LOCATE, CLOSE, CHEVRON, SETTINGS, FIRE, BOLT, CHART, INFO, DOWNLOAD, HURRICANE, DROP }
+enum class Icon { HOME, MAP, WARNING, LIST, MORE, BACK, REFRESH, OPEN, LOCATE, CLOSE, CHEVRON, SETTINGS, FIRE, BOLT, CHART, INFO, DOWNLOAD, HURRICANE, DROP, GRID, SINGLE }
 
 class IconView(ctx: Context, var icon: Icon, private var tint: Int = C.text) : View(ctx) {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
@@ -159,6 +159,11 @@ class IconView(ctx: Context, var icon: Icon, private var tint: Int = C.text) : V
                 path.cubicTo(8f, 21.5f, 5f, 19f, 5f, 15f); path.cubicTo(5f, 11f, 9f, 7f, 12f, 2.5f); path.close(); c.drawPath(path, p)
                 c.drawArc(RectF(8f, 11.5f, 14f, 18.5f), 100f, 70f, false, p)
             }
+            Icon.GRID -> {
+                c.drawRoundRect(RectF(3f, 3f, 11f, 11f), 1.5f, 1.5f, p); c.drawRoundRect(RectF(13f, 3f, 21f, 11f), 1.5f, 1.5f, p)
+                c.drawRoundRect(RectF(3f, 13f, 11f, 21f), 1.5f, 1.5f, p); c.drawRoundRect(RectF(13f, 13f, 21f, 21f), 1.5f, 1.5f, p)
+            }
+            Icon.SINGLE -> c.drawRoundRect(RectF(3.5f, 5f, 20.5f, 19f), 2f, 2f, p)
             Icon.DOWNLOAD -> {
                 c.drawLine(12f, 3f, 12f, 15f, p); path.moveTo(6.5f, 9.5f); path.lineTo(12f, 15f); path.lineTo(17.5f, 9.5f); c.drawPath(path, p)
                 c.drawLine(4f, 20.5f, 20f, 20.5f, p)
@@ -290,6 +295,16 @@ object W {
 
     fun spinnerText(ctx: Context, s: String = "Loading…") = text(ctx, s, 14f, C.dim).apply {
         gravity = Gravity.CENTER; setPadding(0, ctx.dpi(28f), 0, ctx.dpi(28f))
+    }
+
+    /** A small rounded button with an icon and a label (e.g. the grid / single toggle). */
+    fun iconPill(ctx: Context, icon: Icon, label: String, onClick: () -> Unit) = row(ctx).apply {
+        background = ripple(rounded(C.cardAlt, ctx.dp(18f)))
+        setPadding(ctx.dpi(10f), ctx.dpi(6f), ctx.dpi(12f), ctx.dpi(6f))
+        addView(IconView(ctx, icon, C.text), LinearLayout.LayoutParams(ctx.dpi(22f), ctx.dpi(22f)))
+        addView(text(ctx, label, 13.5f, C.text, true).apply { setPadding(ctx.dpi(6f), 0, 0, 0) })
+        isClickable = true; setOnClickListener { onClick() }
+        Anim.pressable(this, 0.95f)
     }
 
     fun gap(ctx: Context, h: Float) = View(ctx).apply { layoutParams = LinearLayout.LayoutParams(1, ctx.dpi(h)) }

@@ -70,7 +70,8 @@ object ImageCache {
  * An SPC graphic in a card: loads in the background, keeps the image's shape, opens full screen on
  * tap. Hides itself when [hideIfMissing] and nothing loads (or when it's only a tiny icon).
  */
-class AsyncImage(ctx: Context, private val img: Img, private val hideIfMissing: Boolean = false, private val caption: Boolean = false) : LinearLayout(ctx) {
+class AsyncImage(ctx: Context, private val img: Img, private val hideIfMissing: Boolean = false, private val caption: Boolean = false,
+                 private val onTap: (() -> Unit)? = null, captionSize: Float = 13f) : LinearLayout(ctx) {
     private val iv = object : ImageView(ctx) {
         override fun onMeasure(wSpec: Int, hSpec: Int) {
             val w = MeasureSpec.getSize(wSpec)
@@ -84,7 +85,7 @@ class AsyncImage(ctx: Context, private val img: Img, private val hideIfMissing: 
 
     init {
         orientation = VERTICAL
-        if (caption) addView(W.text(ctx, img.label, 13f, C.dim, true).apply { setPadding(ctx.dpi(2f), 0, 0, ctx.dpi(6f)) })
+        if (caption) addView(W.text(ctx, img.label, captionSize, C.dim, true).apply { setPadding(ctx.dpi(2f), 0, 0, ctx.dpi(6f)); maxLines = 1 })
         val box = FrameLayout(ctx)
         box.background = rounded(0xff0c0d10.toInt(), ctx.dp(10f))
         box.clipToOutline = true
@@ -93,7 +94,10 @@ class AsyncImage(ctx: Context, private val img: Img, private val hideIfMissing: 
         box.addView(iv, FrameLayout.LayoutParams(-1, -2))
         box.addView(status, FrameLayout.LayoutParams(-1, -1))
         addView(box, LayoutParams(-1, -2))
-        box.setOnClickListener { val b = ImageCache.cached(img); if (b != null) Viewer.show(ctx, img.label, b, url) }
+        box.setOnClickListener {
+            if (onTap != null) onTap.invoke()
+            else { val b = ImageCache.cached(img); if (b != null) Viewer.show(ctx, img.label, b, url) }
+        }
         Anim.pressable(box, 0.985f)
         val have = ImageCache.cached(img)
         if (have != null) show(have, animate = false) else {
@@ -122,6 +126,10 @@ class AsyncImage(ctx: Context, private val img: Img, private val hideIfMissing: 
 
 /** Pinch-zoom and pan image view (double-tap zooms in / back out). */
 class ZoomImageView(ctx: Context, private val bmp: Bitmap) : View(ctx) {
+    /** Horizontal fling while not zoomed in: +1 = next (swiped left), -1 = previous. */
+    var onSwipe: ((Int) -> Unit)? = null
+    /** Single tap, in bitmap pixel coordinates. */
+    var onTapImage: ((Float, Float) -> Unit)? = null
     private val m = Matrix()
     private var base = 1f
     private var scale = 1f
@@ -138,6 +146,18 @@ class ZoomImageView(ctx: Context, private val bmp: Bitmap) : View(ctx) {
     private val gestures = GestureDetector(ctx, object : GestureDetector.SimpleOnGestureListener() {
         override fun onScroll(e1: MotionEvent?, e2: MotionEvent, dx: Float, dy: Float): Boolean {
             m.postTranslate(-dx, -dy); clamp(); invalidate(); return true
+        }
+        override fun onFling(e1: MotionEvent?, e2: MotionEvent, vx: Float, vy: Float): Boolean {
+            val cb = onSwipe ?: return false
+            if (scale > 1.05f || Math.abs(vx) < 900 || Math.abs(vx) < Math.abs(vy) * 1.3f) return false
+            cb(if (vx < 0) 1 else -1); return true
+        }
+        override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
+            val cb = onTapImage ?: return false
+            val inv = Matrix(); if (!m.invert(inv)) return false
+            val pt = floatArrayOf(e.x, e.y); inv.mapPoints(pt)
+            if (pt[0] < 0 || pt[1] < 0 || pt[0] > bmp.width || pt[1] > bmp.height) return false
+            cb(pt[0], pt[1]); return true
         }
         override fun onDoubleTap(e: MotionEvent): Boolean {
             animateTo(if (scale > 1.05f) 1f else 2.5f, e.x, e.y); return true

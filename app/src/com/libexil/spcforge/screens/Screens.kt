@@ -9,7 +9,9 @@ import com.libexil.spcforge.core.Releases
 import com.libexil.spcforge.core.Repo
 import com.libexil.spcforge.core.Spc
 import com.libexil.spcforge.core.Time
+import com.libexil.spcforge.ui.AsyncImage
 import com.libexil.spcforge.ui.C
+import com.libexil.spcforge.ui.Gallery
 import com.libexil.spcforge.ui.Icon
 import com.libexil.spcforge.ui.W
 import com.libexil.spcforge.ui.dp
@@ -18,6 +20,20 @@ import com.libexil.spcforge.ui.onColor
 import com.libexil.spcforge.ui.rounded
 
 // =====================================================================================  outlooks
+/** Maps two to a row; each opens the full-screen viewer at that map. */
+fun Screen.mapGrid(into: LinearLayout, imgs: List<com.libexil.spcforge.core.Img>) {
+    for ((r, pair) in imgs.chunked(2).withIndex()) {
+        val row = W.row(a).apply { gravity = android.view.Gravity.TOP }
+        pair.forEachIndexed { j, img ->
+            val i = r * 2 + j
+            row.addView(AsyncImage(a, img, caption = true, captionSize = 12.5f, onTap = { Gallery.show(a, imgs, i) }),
+                LinearLayout.LayoutParams(0, -2, 1f).apply { if (j == 1) leftMargin = a.dpi(8f) })
+        }
+        if (pair.size == 1) row.addView(android.view.View(a), LinearLayout.LayoutParams(0, 1, 1f).apply { leftMargin = a.dpi(8f) })
+        into.addView(row, W.lp(top = a.dpi(10f)))
+    }
+}
+
 class OutlookScreen(a: MainActivity, private var day: Int) : Screen(a) {
     private var kind = 0
     override val title = "Convective Outlooks"
@@ -31,15 +47,34 @@ class OutlookScreen(a: MainActivity, private var day: Int) : Screen(a) {
         async({ Data.outlook(day, force) }) { r ->
             content.removeAllViews()
             val p = r.getOrNull() ?: run { failed(content, "the outlook", r.exceptionOrNull()); return@async }
+            val grid = a.prefs.outlookGrid
+            // header: map choice (single view) and the grid / single toggle
+            val bar = W.row(a)
+            if (day >= 4) bar.addView(W.note(a, "15% / 30% chance of severe storms within 25 miles of a point."), LinearLayout.LayoutParams(0, -2, 1f))
+            else if (grid) bar.addView(W.text(a, if (p.images.size == 4) "All four maps" else "Both maps", 15f, C.text, true).apply { setPadding(a.dpi(4f), 0, 0, 0) },
+                LinearLayout.LayoutParams(0, -2, 1f))
+            else bar.addView(W.chips(a, p.images.map { it.label }, kind, scroll = true) { i -> kind = i; reload(false) }, LinearLayout.LayoutParams(0, -2, 1f))
+            bar.addView(W.iconPill(a, if (grid) Icon.SINGLE else Icon.GRID, if (grid) "Single" else if (day <= 2) "4-in-1" else "Grid") {
+                a.prefs.outlookGrid = !grid; reload(false)
+            }, LinearLayout.LayoutParams(-2, -2).apply { leftMargin = a.dpi(8f) })
+            content.addView(bar)
+
+            if (grid) {
+                mapGrid(content, p.images)
+                content.addView(W.button(a, "View ${if (p.images.size == 2) "both" else "all ${p.images.size}"} together") { Gallery.show(a, p.images, -1) },
+                    W.lp(top = a.dpi(10f)))
+                content.addView(W.note(a, "Tap a map to open it, then swipe through them one by one.").apply { setPadding(a.dpi(2f), a.dpi(6f), 0, 0) })
+            } else if (day >= 4) {
+                p.images.forEachIndexed { i, img -> content.addView(AsyncImage(a, img, caption = true, onTap = { Gallery.show(a, p.images, i) }), W.lp(top = a.dpi(12f))) }
+            } else {
+                val k = kind.coerceIn(0, p.images.size - 1)
+                content.addView(AsyncImage(a, p.images[k], onTap = { Gallery.show(a, p.images, k) }), W.lp(top = a.dpi(10f)))
+                content.addView(W.note(a, p.title + " · tap the map to zoom and swipe between maps").apply { setPadding(a.dpi(2f), a.dpi(6f), 0, 0) })
+            }
             if (day >= 4) {
-                content.addView(W.note(a, "Areas with a 15% or 30% chance of severe storms within 25 miles of a point."))
-                p.images.forEach { image(content, it, top = 12f, caption = true) }
                 p.texts.firstOrNull()?.let { content.addView(W.section(a, "Discussion")); productText(content, it) }
                 return@async
             }
-            content.addView(W.chips(a, p.images.map { it.label }, kind) { i -> kind = i; reload(false) })
-            image(content, p.images[kind.coerceIn(0, p.images.size - 1)], top = 10f)
-            content.addView(W.note(a, p.title + " · tap the map to zoom").apply { setPadding(a.dpi(2f), a.dpi(6f), 0, 0) })
             if (p.tables.isNotEmpty()) {
                 content.addView(W.section(a, "Risk areas"))
                 val c = W.card(a)
@@ -268,6 +303,12 @@ class SettingsScreen(a: MainActivity) : Screen(a) {
             LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = a.dpi(8f) })
         lc.addView(btns, W.lp(top = a.dpi(10f)))
         body.addView(lc)
+
+        body.addView(W.section(a, "Outlook maps"))
+        val oc = W.card(a)
+        oc.addView(W.chips(a, listOf("One at a time", "4-in-1 grid"), if (p.outlookGrid) 1 else 0) { p.outlookGrid = it == 1; reload(false) })
+        oc.addView(W.note(a, "The grid shows categorical, tornado, wind and hail together. You can also switch on the Outlooks tab.").apply { setPadding(0, a.dpi(8f), 0, 0) })
+        body.addView(oc)
 
         body.addView(W.section(a, "Forecast text"))
         val tc = W.card(a)

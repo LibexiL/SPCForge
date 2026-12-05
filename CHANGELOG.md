@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.4.0
+
+4-in-1 outlook maps.
+
+- **Grid view for outlooks:** tap **4-in-1** on the Outlooks tab (or More → Settings → Outlook maps) to see categorical,
+  tornado, wind and hail together in a 2×2 grid. Day 3 shows its two maps side by side and Days 4–8 all five. Tap
+  **Single** to go back; the app remembers your choice.
+- **View them together:** opens all the maps as one full-screen picture you can zoom; tap a map in it to open that one.
+- **One by one:** tap any map, then swipe left or right (or tap the labels) to move through them. This full-screen
+  viewer also works in single-map mode.
+
 ## 1.3.0
 
 Weather Prediction Center added.

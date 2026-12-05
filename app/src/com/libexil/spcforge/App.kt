@@ -78,6 +78,11 @@ class Prefs(ctx: Context) {
         get() = p.getString("mesoParam", "pmsl") ?: "pmsl"
         set(v) = p.edit().putString("mesoParam", v).apply()
 
+    /** Outlook maps as one 2x2 (4-in-1) grid instead of one at a time. */
+    var outlookGrid: Boolean
+        get() = p.getBoolean("outlookGrid", false)
+        set(v) = p.edit().putBoolean("outlookGrid", v).apply()
+
     var nhcBasin: String
         get() = p.getString("nhcBasin", "atl") ?: "atl"
         set(v) = p.edit().putString("nhcBasin", v).apply()
