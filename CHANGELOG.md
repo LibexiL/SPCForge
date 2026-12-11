@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.4.1
+
+Fixes outlooks that stopped updating.
+
+- **Days 4–8 outlook:** SPC moved it on December 1, 2026 (NWS Service Change Notice 26-95) and froze the old copy at
+  the Dec 2 issuance, so the app kept showing that one. It now reads the new location (`products/outlook/day48otlk.html`
+  and `day4prob.png` … `day8prob.png`), including SPC's new afternoon (2130Z) update.
+- **Maps refresh by themselves:** downloaded graphics now expire after 5 minutes instead of staying until you tapped ↻.
+  This affected every map that keeps the same file name when it's updated (Days 4–8, mesoanalysis, storm reports, WPC
+  and NHC outlooks).
+- **Out-of-date discussion text is caught:** if a page serves an outlook discussion whose valid period has ended, the
+  app fetches the latest copy from the IEM archive instead.
+
 ## 1.4.0
 
 4-in-1 outlook maps.

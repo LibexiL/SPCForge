@@ -45,7 +45,9 @@ object Spc {
 
     // ------------------------------------------------------------------ convective outlooks (pages)
     fun outlookPage(day: Int) = "$BASE/products/outlook/day${day}otlk.html"
-    const val DAY48_PAGE = "$BASE/products/exper/day4-8/"
+    /** Since ~Dec 1, 2026 (NWS SCN 26-95) the Day 4–8 outlook lives with the other outlooks; the old folder is frozen. */
+    const val DAY48_PAGE = "$BASE/products/outlook/day48otlk.html"
+    const val DAY48_OLD_PAGE = "$BASE/products/exper/day4-8/"
     fun afosUrl(pil: String) = "$IEM/cgi-bin/afos/retrieve.py?pil=$pil&fmt=text&limit=1"
 
     /** The issuance time ("1300") of the outlook a day-N page shows: the most-mentioned one. */
@@ -92,8 +94,7 @@ object Spc {
         try { html = Net.getPage(page) } catch (_: Exception) {}
         val time = issuanceTime(html, day)
         val texts = Html.pres(html)
-        var text = mainText(texts, "Convective Outlook")
-        if (text == null) text = try { Net.getText(afosUrl("SWODY$day")) } catch (_: Exception) { null }
+        val text = freshest(mainText(texts, "Convective Outlook"), "SWODY$day")
         val title = Html.title(html).ifBlank { "Day $day Convective Outlook" }
         val found = Html.images(html, page) { it.startsWith("day$day") }.sortedBy { if (it.contains("sig")) 1 else 0 }
         val imgs = outlookImages(day, time).map { img ->
@@ -109,13 +110,38 @@ object Spc {
         return Product(title, page, imgs, listOfNotNull(text), riskTable(html))
     }
 
+    fun day48Images(html: String): List<Img> = (4..8).map { d ->
+        val found = Html.images(html, DAY48_PAGE) { it.startsWith("day${d}prob") }.sortedBy { if (Regex("""_\d{4}\.""").containsMatchIn(it)) 1 else 0 }
+        Img("Day $d", (found + listOf("$BASE/products/outlook/day${d}prob.png", "$BASE/products/outlook/day${d}prob.gif")).distinct())
+    }
+
     fun loadDay48(): Product {
         var html = ""
         try { html = Net.getPage(DAY48_PAGE) } catch (_: Exception) {}
-        val imgs = (4..8).map { d -> Img("Day $d", listOf("$BASE/products/exper/day4-8/day${d}prob.gif", "$BASE/products/exper/day4-8/day${d}prob.png")) }
         var text = mainText(Html.pres(html), "Day 4-8")
-        if (text == null) text = try { Net.getText(afosUrl("SWOD48")) } catch (_: Exception) { null }
-        return Product("Day 4–8 Convective Outlook", DAY48_PAGE, imgs, listOfNotNull(text))
+        text = freshest(text, "SWOD48")
+        return Product("Day 4–8 Convective Outlook", DAY48_PAGE, day48Images(html), listOfNotNull(text))
+    }
+
+    /**
+     * The end of a product's "Valid DDHHMMZ - DDHHMMZ" period, or 0. Used to notice when a page is serving
+     * an outdated product (as SPC's old Day 4–8 folder did after it moved).
+     */
+    fun validUntil(text: String, now: Long): Long {
+        val m = Regex("""(?i)valid\s+\d{6}Z?\s*-\s*(\d{2})(\d{4})Z""").find(text) ?: return 0
+        return com.libexil.spcforge.core.Wpc.dayTime(m.groupValues[1].toInt(), m.groupValues[2], now)
+    }
+
+    /** [text] unless it has expired (or is missing), in which case the latest copy from the IEM archive. */
+    fun freshest(text: String?, pil: String, now: Long = System.currentTimeMillis()): String? {
+        if (text != null) { val until = validUntil(text, now); if (until == 0L || until > now) return text }
+        val alt = try { Net.getText(afosUrl(pil)).takeIf { it.isNotBlank() } } catch (_: Exception) { null }
+        return when {
+            alt == null -> text
+            text == null -> alt
+            validUntil(alt, now) > validUntil(text, now) -> alt
+            else -> text
+        }
     }
 
     // ------------------------------------------------------------------ outlook polygons (for "your location")

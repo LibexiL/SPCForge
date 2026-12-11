@@ -240,6 +240,16 @@ fun main() {
     check("outlook image", Nhc.outlookImage(Nhc.BASINS[1], 7).urls[0] == "https://www.nhc.noaa.gov/xgtwo/two_pac_7d0.png")
 
 
+    // ---- Day 4-8 move and stale text
+    val d48 = Spc.day48Images("<img src=\"day4prob.png\"><img src=\"day4prob_2130.png\">")
+    check("day4-8 new location", d48[0].urls.first() == "https://www.spc.noaa.gov/products/outlook/day4prob.png" &&
+        d48[4].urls.first() == "https://www.spc.noaa.gov/products/outlook/day8prob.png") { d48[0].urls.toString() }
+    check("day4-8 page", Spc.DAY48_PAGE == "https://www.spc.noaa.gov/products/outlook/day48otlk.html")
+    val nowS = Time.parseIso("2026-12-11T06:08:00Z")
+    val old48 = "ACUS48 KWNS 020953\nSPC AC 020953\nDay 4-8 Convective Outlook\nValid 051200Z - 101200Z\n"
+    check("expired text detected", Spc.validUntil(old48, nowS) == Time.parseIso("2026-12-10T12:00:00Z")) { Time.zulu(Spc.validUntil(old48, nowS)) }
+    check("current text kept", Spc.freshest("Valid 141200Z - 191200Z", "NONE", nowS) == "Valid 141200Z - 191200Z")
+
     // ---- WPC
     val nowW = Time.parseIso("2026-12-01T00:30:00Z")
     check("mpd day/time across month end", Wpc.dayTime(1, "0502", nowW) == Time.parseIso("2026-12-01T05:02:00Z") &&

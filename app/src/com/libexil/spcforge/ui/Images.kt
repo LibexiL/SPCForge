@@ -25,35 +25,45 @@ import android.widget.TextView
 import com.libexil.spcforge.core.Img
 import com.libexil.spcforge.core.Net
 
-/** Downloaded images, kept in memory until the user refreshes. */
+/**
+ * Downloaded images, kept in memory for a few minutes. Many SPC / WPC / NHC graphics keep the same file
+ * name when they're updated, so a cached copy has to expire or the app would keep showing an old map.
+ */
 object ImageCache {
+    private const val FRESH_MS = 5 * 60_000L
     private val mem = object : LruCache<String, Bitmap>(48 * 1024 * 1024) {
         override fun sizeOf(key: String, value: Bitmap) = value.byteCount
     }
+    private val loadedAt = HashMap<String, Long>()
     /** Which of an image's candidate URLs worked last time. */
     private val winner = HashMap<String, String>()
-    private val failed = HashSet<String>()
+    /** URLs that answered "not found", and when (retried after a while: files appear when products are issued). */
+    private val failed = HashMap<String, Long>()
 
-    fun clear() { mem.evictAll(); synchronized(failed) { failed.clear() } }
+    fun clear() { mem.evictAll(); synchronized(failed) { failed.clear() }; synchronized(loadedAt) { loadedAt.clear() } }
 
-    fun cached(img: Img): Bitmap? = synchronized(winner) { winner[img.urls.first()] }?.let { mem.get(it) }
+    private fun fresh(u: String) = synchronized(loadedAt) { loadedAt[u] }?.let { System.currentTimeMillis() - it < FRESH_MS } ?: false
+
+    fun cached(img: Img): Bitmap? = synchronized(winner) { winner[img.urls.first()] }?.let { u -> if (fresh(u)) mem.get(u) else null }
 
     /** First candidate URL that downloads and decodes; white background for transparent images when asked. */
     fun load(img: Img): Pair<Bitmap, String> {
         val key = img.urls.first()
-        synchronized(winner) { winner[key] }?.let { u -> mem.get(u)?.let { return it to u } }
+        synchronized(winner) { winner[key] }?.let { u -> if (fresh(u)) mem.get(u)?.let { return it to u } }
         var last: Exception? = null
+        val now = System.currentTimeMillis()
         for (u in img.urls) {
-            if (synchronized(failed) { u in failed }) continue
+            if (synchronized(failed) { failed[u]?.let { now - it < FRESH_MS } ?: false }) continue
             try {
                 val bytes = Net.getBytes(u, attempts = 1)
                 var bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: throw Exception("not an image")
                 if (img.whiteBg || bmp.hasAlpha()) bmp = flatten(bmp, if (img.whiteBg) Color.WHITE else Color.WHITE)
                 mem.put(u, bmp)
+                synchronized(loadedAt) { loadedAt[u] = System.currentTimeMillis() }
                 synchronized(winner) { winner[key] = u }
                 return bmp to u
             } catch (e: Net.HttpError) {
-                synchronized(failed) { failed.add(u) }; last = e
+                synchronized(failed) { failed[u] = System.currentTimeMillis() }; last = e
             } catch (e: Exception) { last = e }
         }
         throw last ?: Exception("no image")
