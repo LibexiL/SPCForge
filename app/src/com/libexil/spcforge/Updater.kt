@@ -26,7 +26,7 @@ import java.io.IOException
 import java.util.Locale
 
 /**
- * Keeps SPCForge up to date from its GitHub releases: looks about once a day, offers a new version,
+ * Keeps SPC Helper up to date from its GitHub releases: looks about once a day, offers a new version,
  * downloads the APK and hands it to Android's installer (which asks the user to confirm).
  */
 object Updater {
@@ -75,7 +75,7 @@ object Updater {
                 val have = installed(a)
                 when {
                     rel == null -> if (manual) a.toast("Couldn't check for updates: $err")
-                    !Releases.isNewer(rel.version, have) -> if (manual) a.toast("SPCForge $have is the newest version")
+                    !Releases.isNewer(rel.version, have) -> if (manual) a.toast("SPC Helper $have is the newest version")
                     !manual && rel.version == a.prefs.skippedVersion -> Unit
                     else -> offer(a, rel)
                 }
@@ -88,7 +88,7 @@ object Updater {
     private fun offer(a: MainActivity, rel: Release) {
         val size = if (rel.apkSize > 0) " · ${mb(rel.apkSize)}" else ""
         val msg = "You have ${installed(a)}$size\n\n" + rel.notes.ifBlank { "" }
-        val b = dialog(a).setTitle("SPCForge ${rel.version} is available").setMessage(msg.trim())
+        val b = dialog(a).setTitle("SPC Helper ${rel.version} is available").setMessage(msg.trim())
         if (rel.apkUrl.isEmpty()) b.setPositiveButton("Open release page") { _, _ -> open(a, rel.pageUrl) }
         else b.setPositiveButton("Update now") { _, _ -> download(a, rel) }
         b.setNegativeButton("Later", null)
@@ -106,7 +106,7 @@ object Updater {
         val bar = ProgressBar(a, null, android.R.attr.progressBarStyleHorizontal).apply { max = 1000; isIndeterminate = true }
         val label = TextView(a).apply { setTextColor(C.dim); text = "Starting…" }
         col.addView(bar); col.addView(label)
-        val dlg = dialog(a).setTitle("Downloading SPCForge ${rel.version}").setView(col)
+        val dlg = dialog(a).setTitle("Downloading SPC Helper ${rel.version}").setView(col)
             .setNegativeButton("Cancel") { _, _ -> cancelled = true }.setCancelable(false).show()
         downloading = true; cancelled = false
         val app = a.applicationContext
@@ -165,10 +165,10 @@ object Updater {
         if (a.packageManager.canRequestPackageInstalls()) { installFile(a.applicationContext, f); return }
         waitingForPermission = f
         dialog(a).setTitle("Allow updates")
-            .setMessage("Android needs your OK once before SPCForge can install its own updates. Turn on \"Allow from this source\" on the next screen, then come back.")
+            .setMessage("Android needs your OK once before SPC Helper can install its own updates. Turn on \"Allow from this source\" on the next screen, then come back.")
             .setPositiveButton("Open the setting") { _, _ ->
                 try { a.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${a.packageName}"))) }
-                catch (_: Exception) { a.toast("Allow SPCForge under Settings → Apps → Special app access → Install unknown apps") }
+                catch (_: Exception) { a.toast("Allow SPC Helper under Settings → Apps → Special app access → Install unknown apps") }
             }
             .setNegativeButton("Not now") { _, _ -> waitingForPermission = null }
             .show()
@@ -220,7 +220,7 @@ object Updater {
                     val text = when (status) {
                         PackageInstaller.STATUS_FAILURE_ABORTED -> "Update cancelled"
                         PackageInstaller.STATUS_FAILURE_CONFLICT, PackageInstaller.STATUS_FAILURE_INCOMPATIBLE ->
-                            "The update is signed differently from the installed app. Uninstall SPCForge, then install the new version from GitHub."
+                            "The update is signed differently from the installed app. Uninstall SPC Helper, then install the new version from GitHub."
                         PackageInstaller.STATUS_FAILURE_STORAGE -> "Not enough free space for the update"
                         else -> "The update didn't install${if (msg.isNullOrBlank()) "" else ": $msg"}"
                     }

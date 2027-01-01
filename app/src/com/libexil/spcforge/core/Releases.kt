@@ -1,7 +1,7 @@
 package com.libexil.spcforge.core
 
 /**
- * The newest SPCForge on GitHub (the updater). Plain Kotlin, so it is tested on the JVM;
+ * The newest SPC Helper on GitHub (the updater). Plain Kotlin, so it is tested on the JVM;
  * downloading and installing are in Updater.kt.
  */
 object Releases {
@@ -32,7 +32,7 @@ object Releases {
         return Release(
             tag = tag,
             version = version,
-            name = o["name"].str().ifBlank { "SPCForge $version" },
+            name = o["name"].str().ifBlank { "SPC Helper $version" },
             notes = plainNotes(o["body"].str()),
             apkUrl = apk?.get("browser_download_url").str(),
             apkSize = apk?.get("size").num(0.0).toLong(),

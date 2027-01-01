@@ -34,7 +34,7 @@ object Data {
 }
 
 class HomeScreen(a: MainActivity) : Screen(a) {
-    override val title = "SPCForge"
+    override val title = "SPC Helper"
     override val webUrl = Spc.BASE
 
     override fun render(force: Boolean) {

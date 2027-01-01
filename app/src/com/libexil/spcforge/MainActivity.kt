@@ -53,7 +53,7 @@ class MainActivity : Activity() {
     /** The view sliding out while a transition runs. */
     private var outgoing: View? = null
     private var shown: Screen? = null
-    private var titleTarget = "SPCForge"
+    private var titleTarget = "SPC Helper"
     private val navItems = ArrayList<Pair<IconView, TextView>>()
     private val stack = ArrayList<Screen>()
     private var tab = 0
@@ -71,7 +71,7 @@ class MainActivity : Activity() {
         // top bar
         val bar = W.row(this).apply { setBackgroundColor(C.panel); setPadding(dpi(4f), dpi(4f), dpi(4f), dpi(4f)) }
         backBtn = iconButton(Icon.BACK) { onBackPressed() }
-        titleView = W.text(this, "SPCForge", 19f, C.text, true).apply { maxLines = 1; setPadding(dpi(8f), 0, 0, 0) }
+        titleView = W.text(this, "SPC Helper", 19f, C.text, true).apply { maxLines = 1; setPadding(dpi(8f), 0, 0, 0) }
         openBtn = iconButton(Icon.OPEN) { current()?.webUrl?.let { openUrl(it) } }
         bar.addView(backBtn, LinearLayout.LayoutParams(dpi(44f), dpi(44f)))
         bar.addView(titleView, LinearLayout.LayoutParams(0, -2, 1f))
@@ -109,7 +109,7 @@ class MainActivity : Activity() {
         selectTab(0)
         Crash.takeReport()?.let { report ->
             AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("SPCForge closed unexpectedly last time")
+                .setTitle("SPC Helper closed unexpectedly last time")
                 .setMessage("You can share the details so the problem can be fixed.")
                 .setPositiveButton("Share") { _, _ ->
                     startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, report), "Share crash report"))

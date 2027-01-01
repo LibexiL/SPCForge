@@ -26,17 +26,18 @@ import java.util.concurrent.Executors
 
 /** Colours (one dark theme, close to RadarForge's). */
 object C {
-    const val window = 0xff17181d.toInt()
-    const val panel = 0xff111216.toInt()
-    const val card = 0xff1f2027.toInt()
-    const val cardAlt = 0xff262833.toInt()
-    const val border = 0xff2f3240.toInt()
-    const val text = 0xffe6e7ec.toInt()
-    const val dim = 0xff9497a3.toInt()
-    const val faint = 0xff6c6f7b.toInt()
-    const val accent = 0xff4a7fd8.toInt()
-    const val accentSoft = 0x334a7fd8
-    const val link = 0xff8fb4ff.toInt()
+    const val window = 0xff131314.toInt()
+    const val panel = 0xff0b0b0c.toInt()
+    const val card = 0xff1a1a1c.toInt()
+    const val cardAlt = 0xff242427.toInt()
+    const val border = 0xff2e2e31.toInt()
+    const val text = 0xffe8e6e1.toInt()
+    const val dim = 0xffa5a39e.toInt()
+    const val faint = 0xff8a8883.toInt()
+    const val accent = 0xffe8e6e1.toInt()
+    const val onAccent = 0xff0b0b0c.toInt()
+    const val accentSoft = 0x30e8e6e1
+    const val link = 0xffffd04a.toInt()
     const val danger = 0xffe0524f.toInt()
     const val amber = 0xffe8a33a.toInt()
     const val ok = 0xff3fae6a.toInt()
@@ -204,7 +205,7 @@ object W {
     fun button(ctx: Context, label: String, primary: Boolean = false, onClick: () -> Unit) = TextView(ctx).apply {
         text = label; textSize = 15f; gravity = Gravity.CENTER
         typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-        setTextColor(if (primary) Color.WHITE else C.text)
+        setTextColor(if (primary) C.onAccent else C.text)
         background = ripple(rounded(if (primary) C.accent else C.cardAlt, ctx.dp(12f)))
         val v = ctx.dpi(11f); val h = ctx.dpi(16f); setPadding(h, v, h, v)
         isClickable = true; setOnClickListener { onClick() }
@@ -252,12 +253,12 @@ object W {
         labels.forEachIndexed { i, s ->
             val on = i == selected
             val bg = rounded(if (on) C.accent else C.cardAlt, ctx.dp(18f))
-            val tv = text(ctx, s, 14f, if (on) Color.WHITE else C.text, on).apply {
+            val tv = text(ctx, s, 14f, if (on) C.onAccent else C.text, on).apply {
                 gravity = Gravity.CENTER
                 background = ripple(bg)
                 if (prev != null && prev != selected && (i == selected || i == prev)) {
                     Anim.color(bg, if (on) C.cardAlt else C.accent, if (on) C.accent else C.cardAlt)
-                    Anim.textColor(this, if (on) C.text else Color.WHITE, if (on) Color.WHITE else C.text)
+                    Anim.textColor(this, if (on) C.text else C.onAccent, if (on) C.onAccent else C.text)
                     if (on) { scaleX = 0.94f; scaleY = 0.94f; animate().scaleX(1f).scaleY(1f).setDuration(220).setInterpolator(Anim.ease).start() }
                 }
                 val v = ctx.dpi(8f); val h = ctx.dpi(14f); setPadding(h, v, h, v)

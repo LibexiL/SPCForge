@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ---------------------------------------------------------------------------
-#  Builds SPCForge into  build/SPCForge-<version>.apk
+#  Builds SPC Helper into  build/SPCForge-<version>.apk
 #
 #  Needs only Java 17+ (and curl, unzip, zip). The Android build tools are
 #  downloaded once from GitHub into .tools/ and checked against fixed SHA-256

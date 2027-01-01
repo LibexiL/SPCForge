@@ -29,7 +29,7 @@ object Crash {
         Thread.setDefaultUncaughtExceptionHandler { t, e ->
             try {
                 val sw = StringWriter(); e.printStackTrace(PrintWriter(sw))
-                file.writeText("SPCForge ${app.versionName()} crashed\nDevice: ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}\n" +
+                file.writeText("SPC Helper ${app.versionName()} crashed\nDevice: ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}\n" +
                     "Thread: ${t.name}\nTime: ${Date()}\n\n$sw")
             } catch (_: Throwable) {}
             previous?.uncaughtException(t, e)

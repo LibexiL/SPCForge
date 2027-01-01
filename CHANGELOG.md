@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.5.0
+
+SPCForge is now called **SPC Helper**. Your settings carry over.
+
+- **New name and icon.** The bars are SPC's own risk colours, from thunderstorms at the top down to High.
+- **New look:** black and bone, so the risk, watch and warning colours on the maps stand out. Those colours haven't changed.
+- **Clearer about what it is:** the app and README now say that SPC Helper is unofficial and not affiliated with NOAA.
+
 ## 1.4.1
 
 Fixes outlooks that stopped updating.

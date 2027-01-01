@@ -241,8 +241,8 @@ class MoreScreen(a: MainActivity) : Screen(a) {
         body.addView(W.section(a, "App"))
         item("Settings", "Location, text, updates", Icon.SETTINGS) { a.push(SettingsScreen(a)) }
         item("Open the SPC website", "spc.noaa.gov", Icon.OPEN) { a.openUrl(Spc.BASE) }
-        body.addView(W.note(a, "SPCForge ${(a.application as App).versionName()} · data from the NOAA Storm Prediction Center, Weather Prediction Center and National Hurricane Center, " +
-            "the National Weather Service and the Iowa Environmental Mesonet. Not an official NOAA app.").apply { setPadding(a.dpi(4f), a.dpi(16f), a.dpi(4f), 0) })
+        body.addView(W.note(a, "SPC Helper ${(a.application as App).versionName()} · data from the NOAA Storm Prediction Center, Weather Prediction Center and National Hurricane Center, " +
+            "the National Weather Service and the Iowa Environmental Mesonet. Unofficial: not made by, affiliated with or endorsed by NOAA.").apply { setPadding(a.dpi(4f), a.dpi(16f), a.dpi(4f), 0) })
     }
 }
 
@@ -322,7 +322,7 @@ class SettingsScreen(a: MainActivity) : Screen(a) {
 
         body.addView(W.section(a, "Updates"))
         val uc = W.card(a)
-        uc.addView(W.note(a, "SPCForge ${(a.application as App).versionName()} · new versions come from github.com/${Releases.REPO}"))
+        uc.addView(W.note(a, "SPC Helper ${(a.application as App).versionName()} · new versions come from github.com/${Releases.REPO}"))
         uc.addView(W.text(a, "Check automatically (once a day)", 14f, C.text, true).apply { setPadding(0, a.dpi(10f), 0, 0) })
         uc.addView(W.chips(a, listOf("On", "Off"), if (p.autoUpdateCheck) 0 else 1) { p.autoUpdateCheck = it == 0; reload(false) }, W.lp(top = a.dpi(6f)))
         uc.addView(W.button(a, "Check for updates now") { Updater.check(a, manual = true) }, W.lp(top = a.dpi(10f)))

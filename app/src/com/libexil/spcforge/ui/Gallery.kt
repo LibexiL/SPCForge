@@ -78,8 +78,8 @@ object Gallery {
                 val on = i == pos; val was = i == animateFrom
                 if (animateFrom >= 0 && (on || was) && animateFrom != pos) {
                     Anim.color(bg, if (on) C.cardAlt else C.accent, if (on) C.accent else C.cardAlt)
-                    Anim.textColor(tv, if (on) C.text else Color.WHITE, if (on) Color.WHITE else C.text)
-                } else { bg.setColor(if (on) C.accent else C.cardAlt); tv.setTextColor(if (on) Color.WHITE else C.text) }
+                    Anim.textColor(tv, if (on) C.text else Color.WHITE, if (on) C.onAccent else C.text)
+                } else { bg.setColor(if (on) C.accent else C.cardAlt); tv.setTextColor(if (on) C.onAccent else C.text) }
             }
             (strip.parent as? HorizontalScrollView)?.let { sv ->
                 val v = labels.getOrNull(pos)?.first ?: return@let

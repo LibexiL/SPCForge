@@ -1,6 +1,12 @@
-# SPCForge
+<p align="center"><img src="docs/icon.png" width="96" alt="SPC Helper icon"></p>
+<h1 align="center">SPC Helper</h1>
+<p align="center">Storm outlooks, watches, reports and hurricanes from NOAA, laid out for your phone.</p>
 
-An Android app for everything on the **NOAA Storm Prediction Center** website ([spc.noaa.gov](https://www.spc.noaa.gov))
+> **SPC Helper used to be called SPCForge.** It's the same app: installed copies update as usual and keep their settings. The repo and the download files still use the old name for now, so older versions can find the update.
+
+> **Unofficial app.** SPC Helper isn't made by, affiliated with or endorsed by NOAA, the National Weather Service or the Storm Prediction Center. For life-safety decisions, always follow your local NWS office and warnings.
+
+An Android app for the public pages of the **NOAA Storm Prediction Center** ([spc.noaa.gov](https://www.spc.noaa.gov)),
 the **Weather Prediction Center** ([wpc.ncep.noaa.gov](https://www.wpc.ncep.noaa.gov)) and the **National Hurricane Center**
 ([nhc.noaa.gov](https://www.nhc.noaa.gov)), laid out for a phone instead of a desktop browser.
 
@@ -17,10 +23,10 @@ You need **Android 8.0 or newer**.
    **`SPCForge-….apk`** from the newest release.
 2. Open the downloaded file. If Android asks, allow installs from your browser (**Settings → Allow from this source**), then tap **Install**.
    - If **Google Play Protect** says it doesn't recognise the app, tap **More details → Install anyway**.
-3. Open **SPCForge**. Tap **Use my location** on the Home tab if you want your own risk level and the watches that cover you
+3. Open **SPC Helper**. Tap **Use my location** on the Home tab if you want your own risk level and the watches that cover you
    (optional – everything else works without it).
 
-**Updating:** SPCForge looks for a new version about once a day and offers it (**More → Settings → Check for updates now**
+**Updating:** SPC Helper looks for a new version about once a day and offers it (**More → Settings → Check for updates now**
 looks straight away). Your settings are kept.
 
 ---
@@ -52,8 +58,6 @@ and ↻ reloads everything.
 - **Iowa Environmental Mesonet** – SPC outlook polygons (to work out the risk at your location) and the active mesoscale
   discussion list, the flood risk and flood MPDs at your location (backup); also a backup source for SPC, WPC and NHC product text.
 
-SPCForge is not an official NOAA / NWS app. For life-safety decisions, always follow your local NWS office and warnings.
-
 ## Building from source
 
 Only **Java 17+** is needed (plus `curl`, `unzip`, `zip`). The Android build tools are downloaded once into `.tools/`
@@ -82,3 +86,12 @@ tests/         parser tests (bash build.sh test)
 ## License
 
 MIT – see [LICENSE](LICENSE).
+
+## More apps
+- [BexHub](https://github.com/LibexiL/ForgeHub): install and update the Windows apps
+- [RadarForge](https://github.com/LibexiL/RadarForge): weather radar for Windows and Linux
+- [RadarForge for Android](https://github.com/LibexiL/RadarForge-Android): weather radar on your phone
+- [TremorTracker](https://github.com/LibexiL/QuakeForge): earthquake alerts
+- [StarGazer](https://github.com/LibexiL/StarForge): what's worth seeing in the sky
+- [WetPaint](https://github.com/LibexiL/ThemeForge): one palette for your desktop
+- [AndroHome](https://github.com/LibexiL/AndroForge): Android launcher
